@@ -380,6 +380,16 @@ document.querySelectorAll('[data-lang]').forEach(button => button.addEventListen
 document.querySelector('.language-select').addEventListener('change', updateNewContent);
 updateNewContent();
 const heroVisual = document.querySelector('.hero-visual');
+// The sun opens once, the first time it is seen.
+if (heroVisual && 'IntersectionObserver' in window && !reducedMotion.matches) {
+  document.documentElement.classList.add('sun-waiting');
+  const sunObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    requestAnimationFrame(() => document.documentElement.classList.remove('sun-waiting'));
+    sunObserver.disconnect();
+  }), {threshold:.3});
+  sunObserver.observe(heroVisual);
+}
 if (heroVisual && 'IntersectionObserver' in window) {
   const orbitObserver = new IntersectionObserver(entries => entries.forEach(entry => {
     entry.target.classList.toggle('is-visible', entry.isIntersecting && !document.hidden);
